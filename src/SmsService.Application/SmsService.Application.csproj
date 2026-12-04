@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="17.0.0" />
     <ProjectReference Include="..\SmsService.Domain\SmsService.Domain.csproj" />
   </ItemGroup>
 
