@@ -34,22 +34,34 @@ namespace SmsService.Infrastructure.Data.Migrations
 
                     b.Property<string>("CreditNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<DateOnly>("DueDate")
                         .HasColumnType("date");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Customers");
+                    b.HasIndex("CreditNumber")
+                        .IsUnique();
+
+                    b.ToTable("Customers", t =>
+                        {
+                            t.HasCheckConstraint("CK_Customers_Amount_NonNegative", "[Amount] >= 0");
+
+                            t.HasCheckConstraint("CK_Customers_DueDate_Valid", "[DueDate] > DATEFROMPARTS(1, 1, 1)");
+                        });
                 });
 #pragma warning restore 612, 618
         }

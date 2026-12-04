@@ -13,6 +13,6 @@ namespace SmsService.Application.Interfaces.Services
         Task<CustomerDTO> GetByCreditNumberAsync(string creditNumber, CancellationToken cancellationToken);
         Task<CustomerDTO> CreateAsync(CustomerCreate request, CancellationToken cancellationToken);
         Task<CustomerDTO> UpdateAsync(Guid id, CustomerUpdate request, CancellationToken cancellationToken);
-        Task DeleteAsync(Guid creditNumber, CancellationToken cancellationToken);
+        Task DeleteAsync(Guid id, CancellationToken cancellationToken);
     }
 }

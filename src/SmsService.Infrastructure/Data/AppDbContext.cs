@@ -11,9 +11,29 @@ namespace SmsService.Infrastructure.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Customer>()
-                .Property(customer => customer.Amount)
+            var customers = modelBuilder.Entity<Customer>();
+
+            customers.Property(customer => customer.CreditNumber)
+                .HasMaxLength(64);
+
+            customers.Property(customer => customer.Name)
+                .HasMaxLength(200);
+
+            customers.Property(customer => customer.PhoneNumber)
+                .HasMaxLength(16)
+                .IsUnicode(false);
+
+            customers.Property(customer => customer.Amount)
                 .HasPrecision(18, 2);
+
+            customers.HasIndex(customer => customer.CreditNumber)
+                .IsUnique();
+
+            customers.ToTable(table =>
+            {
+                table.HasCheckConstraint("CK_Customers_Amount_NonNegative", "[Amount] >= 0");
+                table.HasCheckConstraint("CK_Customers_DueDate_Valid", "[DueDate] > DATEFROMPARTS(1, 1, 1)");
+            });
         }
     }
 }
