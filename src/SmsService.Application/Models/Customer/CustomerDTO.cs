@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace SmsService.Application.Models.Customer
+﻿namespace SmsService.Application.Models.Customer
 {
     public class CustomerDTO
     {

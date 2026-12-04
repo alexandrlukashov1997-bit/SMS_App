@@ -1,10 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
+using SmsService.Application.Exceptions;
 using SmsService.Application.Interfaces.Repositories;
 using SmsService.Domain.Entities;
 using SmsService.Infrastructure.Data;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace SmsService.Infrastructure.Repositories
 {
@@ -13,7 +12,17 @@ namespace SmsService.Infrastructure.Repositories
         public async Task<bool> CreateAsync(Customer customer, CancellationToken cancellationToken)
         {
             await dbContext.Customers.AddAsync(customer, cancellationToken);
-            return await dbContext.SaveChangesAsync(cancellationToken) > 0;
+            try
+            {
+                return await dbContext.SaveChangesAsync(cancellationToken) > 0;
+            }
+            catch (DbUpdateException exception) when (exception.InnerException is SqlException sqlException
+                && sqlException.Errors.Cast<SqlError>().Any(error =>
+                    error.Number is 2601 or 2627
+                    && error.Message.Contains("'IX_Customers_CreditNumber'", StringComparison.Ordinal)))
+            {
+                throw new ResourceConflictException("A customer with this credit number already exists.", exception);
+            }
         }
 
         public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken)

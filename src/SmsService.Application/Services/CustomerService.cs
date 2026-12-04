@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using SmsService.Application.Exceptions;
 using SmsService.Application.Interfaces.Repositories;
 using SmsService.Application.Interfaces.Services;
 using SmsService.Application.Models;
@@ -27,7 +28,7 @@ namespace SmsService.Application.Services
             var customer = await repository.FindByIdAsync(id, cancellationToken);
             if (customer is null || !await repository.DeleteAsync(customer.Id, cancellationToken))
             {
-                throw new KeyNotFoundException("Customer cannot be deleted.");
+                throw new ResourceNotFoundException("Customer was not found.");
             }
         }
 
@@ -36,7 +37,7 @@ namespace SmsService.Application.Services
             var customer = await repository.FindByIdAsync(id, cancellationToken);
             if (customer is null)
             {
-                throw new KeyNotFoundException($"Customer with Id '{id}' is not found.");
+                throw new ResourceNotFoundException("Customer was not found.");
             }
             return mapper.Map<CustomerDTO>(customer);
         }
@@ -46,7 +47,7 @@ namespace SmsService.Application.Services
             var customer = await repository.FindByCreditNumberAsync(creditNumber, cancellationToken);
             if (customer is null)
             {
-                throw new KeyNotFoundException($"Customer with credit number '{creditNumber}' is not found.");
+                throw new ResourceNotFoundException("Customer was not found.");
             }
             return mapper.Map<CustomerDTO>(customer);
         }
@@ -69,7 +70,7 @@ namespace SmsService.Application.Services
             var customer = await repository.FindByIdAsync(id, cancellationToken);
             if (customer is null)
             {
-                throw new KeyNotFoundException($"Customer with Id '{id}' is not found.");
+                throw new ResourceNotFoundException("Customer was not found.");
             }
 
             mapper.Map(request, customer);

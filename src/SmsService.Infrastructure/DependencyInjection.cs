@@ -5,20 +5,22 @@ using SmsService.Application.Interfaces.Repositories;
 using SmsService.Infrastructure.Data;
 using SmsService.Infrastructure.Repositories;
 
-namespace SmsService.Infrastructure;
-
-public static class DependencyInjection
+namespace SmsService.Infrastructure
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static class DependencyInjection
     {
-        var connectionString = configuration.GetConnectionString("SmsService");
-        if (string.IsNullOrWhiteSpace(connectionString))
+        public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
-            throw new InvalidOperationException("Configure the 'ConnectionStrings:SmsService' connection string.");
-        }
+            var connectionString = configuration.GetConnectionString("SmsService");
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException("Configure the 'ConnectionStrings:SmsService' connection string.");
+            }
 
-        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
-        services.AddScoped<ICustomerRepository, CustomerRepository>();
-        return services;
+            services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+            services.AddScoped<ICustomerRepository, CustomerRepository>();
+            services.AddScoped<ISmsTemplateRepository, SmsTemplateRepository>();
+            return services;
+        }
     }
 }

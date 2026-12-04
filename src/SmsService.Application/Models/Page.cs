@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace SmsService.Application.Models
+﻿namespace SmsService.Application.Models
 {
     public sealed class PagedResult<T>
     {

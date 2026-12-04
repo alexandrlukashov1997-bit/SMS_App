@@ -6,6 +6,7 @@ namespace SmsService.Infrastructure.Data
     public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
     {
         public DbSet<Customer> Customers => Set<Customer>();
+        public DbSet<SmsTemplate> SmsTemplates => Set<SmsTemplate>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -34,6 +35,10 @@ namespace SmsService.Infrastructure.Data
                 table.HasCheckConstraint("CK_Customers_Amount_NonNegative", "[Amount] >= 0");
                 table.HasCheckConstraint("CK_Customers_DueDate_Valid", "[DueDate] > DATEFROMPARTS(1, 1, 1)");
             });
+
+            modelBuilder.Entity<SmsTemplate>()
+                .Property(template => template.Name)
+                .HasMaxLength(200);
         }
     }
 }

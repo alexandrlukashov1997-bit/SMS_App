@@ -63,6 +63,26 @@ namespace SmsService.Infrastructure.Data.Migrations
                             t.HasCheckConstraint("CK_Customers_DueDate_Valid", "[DueDate] > DATEFROMPARTS(1, 1, 1)");
                         });
                 });
+
+            modelBuilder.Entity("SmsService.Domain.Entities.SmsTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SmsTemplates");
+                });
 #pragma warning restore 612, 618
         }
     }

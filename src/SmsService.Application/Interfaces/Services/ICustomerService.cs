@@ -1,8 +1,5 @@
 ﻿using SmsService.Application.Models;
 using SmsService.Application.Models.Customer;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace SmsService.Application.Interfaces.Services
 {

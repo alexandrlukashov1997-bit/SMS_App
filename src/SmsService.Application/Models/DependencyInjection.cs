@@ -1,9 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using SmsService.Application.Interfaces.Services;
 using SmsService.Application.Services;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace SmsService.Application.Models
 {
@@ -12,6 +9,7 @@ namespace SmsService.Application.Models
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.AddScoped<ICustomerService, CustomerService>();
+            services.AddScoped<ISmsTemplateService, SmsTemplateService>();
             return services;
         }
     }

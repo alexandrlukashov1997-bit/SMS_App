@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using SmsService.Application.Interfaces.Services;
 using SmsService.Application.Models;
 using SmsService.Application.Models.Customer;
+using System.ComponentModel.DataAnnotations;
 
 namespace SmsService.Api.Controllers
 {
@@ -13,8 +13,8 @@ namespace SmsService.Api.Controllers
         [HttpGet]
         [ProducesResponseType(typeof(PagedResult<CustomerDTO>), StatusCodes.Status200OK)]
         public async Task<ActionResult<PagedResult<CustomerDTO>>> GetList(
-            [FromQuery] int page = 1,
-            [FromQuery] int pageSize = 10,
+            [FromQuery, Range(1, int.MaxValue)] int page = 1,
+            [FromQuery, Range(1, 100)] int pageSize = 10,
             CancellationToken cancellationToken = default)
         {
             var result = await customerService.ListAsync(page, pageSize, cancellationToken);
@@ -46,6 +46,7 @@ namespace SmsService.Api.Controllers
         [HttpPost]
         [ProducesResponseType(typeof(CustomerDTO), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<CustomerDTO>> Create(
             [FromBody] CustomerCreate request,
             CancellationToken cancellationToken)

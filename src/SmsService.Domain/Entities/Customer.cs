@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace SmsService.Domain.Entities
+﻿namespace SmsService.Domain.Entities
 {
     public class Customer
     {
