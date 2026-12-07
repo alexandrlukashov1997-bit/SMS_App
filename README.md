@@ -102,3 +102,9 @@ Open Swagger at [http://localhost:5235/swagger](http://localhost:5235/swagger).
 ## Tests
 
 Run the tests with `dotnet test SMS_App.slnx`.
+
+## Architecture and code style
+
+I started this application from one of several local .NET starter projects I keep for different architectures. I chose this scaffold because I wanted to keep the SMS workflow separate from SQL Server and MessageBird. The API handles HTTP requests, the Application layer coordinates use cases, the Domain layer holds the core entities, and Infrastructure implements persistence and SMS delivery. This makes it possible to test the application services without a database or a live SMS provider.
+
+I kept the scaffold’s C# conventions. Primary constructors make injected dependencies visible in the class declaration, `required` and `init` express which request properties must be supplied at initialization, and block-scoped namespaces keep the source files consistent. The customer and SMS template features follow the same controller, service, and repository structure, as a result CRUD methods look similar.
