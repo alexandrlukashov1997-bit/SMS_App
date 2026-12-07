@@ -7,6 +7,7 @@ namespace SmsService.Infrastructure.Data
     {
         public DbSet<Customer> Customers => Set<Customer>();
         public DbSet<SmsTemplate> SmsTemplates => Set<SmsTemplate>();
+        public DbSet<SmsMessage> SmsMessages => Set<SmsMessage>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -39,6 +40,28 @@ namespace SmsService.Infrastructure.Data
             modelBuilder.Entity<SmsTemplate>()
                 .Property(template => template.Name)
                 .HasMaxLength(200);
+
+            var smsMessages = modelBuilder.Entity<SmsMessage>();
+
+            smsMessages.HasOne<Customer>()
+                .WithMany()
+                .HasForeignKey(message => message.CustomerId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            smsMessages.HasOne<SmsTemplate>()
+                .WithMany()
+                .HasForeignKey(message => message.SmsTemplateId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            smsMessages.Property(message => message.RecipientPhoneNumber)
+                .HasMaxLength(16)
+                .IsUnicode(false);
+
+            smsMessages.Property(message => message.ProviderMessageId)
+                .HasMaxLength(128);
+
+            smsMessages.Property(message => message.ProviderStatus)
+                .HasMaxLength(64);
         }
     }
 }

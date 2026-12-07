@@ -10,6 +10,7 @@ namespace SmsService.Application.Models
         {
             services.AddScoped<ICustomerService, CustomerService>();
             services.AddScoped<ISmsTemplateService, SmsTemplateService>();
+            services.AddScoped<ISmsMessageService, SmsMessageService>();
             return services;
         }
     }

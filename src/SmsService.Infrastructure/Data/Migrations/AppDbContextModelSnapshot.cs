@@ -64,6 +64,63 @@ namespace SmsService.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SmsService.Domain.Entities.SmsMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("ProviderHttpStatusCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProviderMessageId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ProviderResponseJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProviderStatus")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset?>("ProviderStatusAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("ProviderStatusErrorCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProviderStatusReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RecipientPhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid?>("SmsTemplateId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("SmsTemplateId");
+
+                    b.ToTable("SmsMessages");
+                });
+
             modelBuilder.Entity("SmsService.Domain.Entities.SmsTemplate", b =>
                 {
                     b.Property<Guid>("Id")
@@ -82,6 +139,20 @@ namespace SmsService.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("SmsTemplates");
+                });
+
+            modelBuilder.Entity("SmsService.Domain.Entities.SmsMessage", b =>
+                {
+                    b.HasOne("SmsService.Domain.Entities.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SmsService.Domain.Entities.SmsTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("SmsTemplateId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 #pragma warning restore 612, 618
         }

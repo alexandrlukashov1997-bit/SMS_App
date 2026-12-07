@@ -20,6 +20,7 @@ namespace SmsService.Infrastructure
             services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
             services.AddScoped<ICustomerRepository, CustomerRepository>();
             services.AddScoped<ISmsTemplateRepository, SmsTemplateRepository>();
+            services.AddScoped<ISmsMessageRepository, SmsMessageRepository>();
             return services;
         }
     }

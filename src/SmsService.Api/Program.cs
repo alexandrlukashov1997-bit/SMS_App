@@ -1,13 +1,25 @@
 ﻿using Microsoft.OpenApi;
 using SmsService.Api.Errors;
+using SmsService.Application.Interfaces.Services;
 using SmsService.Application.Mappings;
 using SmsService.Application.Models;
 using SmsService.Infrastructure;
+using SmsService.Infrastructure.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddHttpClient<ISmsGateway, MessageBirdSmsGateway>(client =>
+{
+    var baseUrl = builder.Configuration["MessageBird:BaseUrl"]
+        ?? throw new InvalidOperationException("Configure the 'MessageBird:BaseUrl' setting.");
+    client.BaseAddress = new Uri(baseUrl, UriKind.Absolute);
+    client.Timeout = TimeSpan.FromSeconds(20);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    AllowAutoRedirect = false
+});
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
