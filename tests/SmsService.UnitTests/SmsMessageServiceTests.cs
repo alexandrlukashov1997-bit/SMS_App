@@ -51,12 +51,12 @@ namespace SmsService.UnitTests
         }
 
         [Fact]
-        public async Task PreviewAsync_RendersTemplateWithoutSendingSms()
+        public async Task PreviewAsync_FindsCustomerByIdAndRendersTemplateWithoutSendingSms()
         {
             var fixture = new Fixture();
             var request = new SmsMessageRequest
             {
-                CreditNumber = fixture.Customer.CreditNumber,
+                CustomerId = fixture.Customer.Id,
                 SmsTemplateId = fixture.Template.Id
             };
 
@@ -66,6 +66,19 @@ namespace SmsService.UnitTests
             Assert.Equal("Anna, C-42: 1.234,50 due 05.01.2027", preview.Body);
             Assert.Null(fixture.StatusAtCreation);
             Assert.Null(fixture.SentMessageId);
+        }
+
+        [Fact]
+        public async Task PreviewAsync_ThrowsWhenCustomerIdDoesNotExist()
+        {
+            var fixture = new Fixture();
+            var request = new SmsMessageRequest
+            {
+                CustomerId = Guid.NewGuid(),
+                SmsTemplateId = fixture.Template.Id
+            };
+
+            await Assert.ThrowsAsync<ResourceNotFoundException>(() => fixture.Service.PreviewAsync(request, default));
         }
 
         private sealed class Fixture : ICustomerRepository, ISmsTemplateRepository, ISmsMessageRepository, ISmsGateway
@@ -101,7 +114,7 @@ namespace SmsService.UnitTests
                 Task.FromResult<Customer?>(Customer.Id == id ? Customer : null);
 
             public Task<Customer?> FindByCreditNumberAsync(string creditNumber, CancellationToken cancellationToken) =>
-                Task.FromResult<Customer?>(Customer.CreditNumber == creditNumber ? Customer : null);
+                throw new NotSupportedException();
 
             Task<SmsTemplate?> ISmsTemplateRepository.FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
                 Task.FromResult<SmsTemplate?>(Template.Id == id ? Template : null);

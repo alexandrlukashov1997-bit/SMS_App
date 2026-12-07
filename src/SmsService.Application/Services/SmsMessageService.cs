@@ -22,15 +22,14 @@ namespace SmsService.Application.Services
 
         public async Task<SmsMessagePreview> PreviewAsync(SmsMessageRequest request, CancellationToken cancellationToken)
         {
-            var customer = await FindCustomerAsync(request.CreditNumber, cancellationToken);
+            var customer = await FindCustomerAsync(request.CustomerId, cancellationToken);
             var message = await PrepareMessageAsync(customer, request.SmsTemplateId, cancellationToken);
             return new SmsMessagePreview(message.RecipientPhoneNumber, message.Body);
         }
 
         public async Task<SmsMessageSendResult> SendAsync(SmsMessageSendRequest request, CancellationToken cancellationToken)
         {
-            var customer = await customers.FindByIdAsync(request.CustomerId, cancellationToken)
-                ?? throw new ResourceNotFoundException("Customer was not found.");
+            var customer = await FindCustomerAsync(request.CustomerId, cancellationToken);
             var message = await PrepareMessageAsync(customer, request.SmsTemplateId, cancellationToken);
             message.ProviderStatus = "pending";
             await repository.CreateAsync(message, cancellationToken);
@@ -75,7 +74,8 @@ namespace SmsService.Application.Services
         public async Task<PagedResult<SmsMessageDTO>> GetHistoryAsync(
             string creditNumber, int page, int pageSize, CancellationToken cancellationToken)
         {
-            var customer = await FindCustomerAsync(creditNumber, cancellationToken);
+            var customer = await customers.FindByCreditNumberAsync(creditNumber, cancellationToken)
+                ?? throw new ResourceNotFoundException("Customer was not found.");
             var messages = await repository.ListByCustomerAsync(
                 customer.Id, (page - 1) * pageSize, pageSize + 1, cancellationToken);
             return new PagedResult<SmsMessageDTO>
@@ -101,9 +101,9 @@ namespace SmsService.Application.Services
             };
         }
 
-        private async Task<Customer> FindCustomerAsync(string creditNumber, CancellationToken cancellationToken)
+        private async Task<Customer> FindCustomerAsync(Guid customerId, CancellationToken cancellationToken)
         {
-            return await customers.FindByCreditNumberAsync(creditNumber, cancellationToken)
+            return await customers.FindByIdAsync(customerId, cancellationToken)
                 ?? throw new ResourceNotFoundException("Customer was not found.");
         }
 

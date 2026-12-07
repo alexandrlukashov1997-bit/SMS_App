@@ -19,3 +19,6 @@ coverage.cobertura.xml
 # NuGet packages produced locally
 *.nupkg
 *.snupkg
+
+# Local Docker Compose settings
+.env

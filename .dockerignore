@@ -1,0 +1,10 @@
+# The build needs only the Dockerfile and API source.
+**
+!Dockerfile
+!src/
+!src/**
+
+src/**/bin/
+src/**/obj/
+src/**/*.user
+src/**/appsettings*.json

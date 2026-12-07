@@ -1,9 +1,11 @@
-﻿using Microsoft.OpenApi;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using SmsService.Api.Errors;
 using SmsService.Application.Interfaces.Services;
 using SmsService.Application.Mappings;
 using SmsService.Application.Models;
 using SmsService.Infrastructure;
+using SmsService.Infrastructure.Data;
 using SmsService.Infrastructure.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,6 +33,13 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddAutoMapper(_ => { }, typeof(CustomerMappingProfile));
 
 var app = builder.Build();
+
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await dbContext.Database.MigrateAsync();
+}
 
 app.UseExceptionHandler();
 
